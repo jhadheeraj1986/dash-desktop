@@ -2643,6 +2643,7 @@
       newsInterests: ["India", "World", "Tech", "AI"],
       newsCustomPrompt: "Curate the most impactful breaking updates across my interests. Prioritize deep AI/ML breakthroughs, software engineering & systems news, major Indian tech/economy developments, and key global events. Skip clickbait and celebrity gossip. Write crisp 2-sentence summaries explaining why each story matters.",
       googleClientId: "",
+      focusNotesDocId: "",
       googleScopes: [
         "https://www.googleapis.com/auth/youtube",
         "https://www.googleapis.com/auth/calendar",
@@ -3557,7 +3558,11 @@
         if (!silent) triggerGoogleLogin();
         return;
       }
-      const docId = CONFIG.focusNotesDocId || "1w1sATgfaj1NkSpGUJolaQ1wccAI8sxwCpCSRzoOKdlg";
+      const docId = (CONFIG.focusNotesDocId || "").trim();
+      if (!docId) {
+        if (!silent) setFocusDocStatus("SET DOC ID", "var(--amber)");
+        return;
+      }
       const now = new Date();
       const dateStr = now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
       const timeStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: !CONFIG.use24HourClock });

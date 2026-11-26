@@ -1,0 +1,6 @@
+.DS_Store
+*copy*.html
+config.js
+.env
+.env.*
+*.log

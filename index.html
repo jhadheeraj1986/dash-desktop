@@ -2895,8 +2895,16 @@
 
     document.getElementById("city-label").textContent = CONFIG.cityLabel;
 
+    let lastClockDateKey = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}-${String(new Date().getDate()).padStart(2, "0")}`;
+
     function updateClock() {
       const now = new Date();
+      const nowDateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      if (nowDateKey !== lastClockDateKey) {
+        lastClockDateKey = nowDateKey;
+        if (typeof loadSpecialDaysFromContacts === "function") loadSpecialDaysFromContacts();
+        if (typeof refreshAllCalendars === "function") refreshAllCalendars();
+      }
       let h = now.getHours();
       const minsStr = String(now.getMinutes()).padStart(2, "0");
       const secsStr = String(now.getSeconds()).padStart(2, "0");
@@ -3893,6 +3901,7 @@ ${digestInput}`;
        7B. SPECIAL DAYS (GOOGLE CONTACTS + CALENDAR) & HOME NEWS SCROLLER
        ===================================================================== */
     let contactSpecialDays = [];
+    let contactSpecialDaysDateKey = "";
     let specialDaysDoneMap = JSON.parse(localStorage.getItem("desk_special_days_done") || "{}");
     let homeNewsOffset = 0;
     let homeNewsScrollTimer = null;
@@ -3936,13 +3945,14 @@ ${digestInput}`;
         });
 
         contactSpecialDays = found;
+        contactSpecialDaysDateKey = todayKey;
         renderSpecialDaysWidget();
       } catch (_) { }
     }
 
     function getCombinedSpecialDays() {
       const todayKey = toDateKey(new Date());
-      const items = [...contactSpecialDays];
+      const items = contactSpecialDaysDateKey === todayKey ? [...contactSpecialDays] : [];
       const seen = new Set(items.map((i) => i.title.toLowerCase()));
 
       if (typeof calendarEvents !== "undefined") calendarEvents.forEach((ev) => {
@@ -3972,7 +3982,7 @@ ${digestInput}`;
       const newsCard = document.getElementById("home-news-card");
       if (!areaEl || !specialCard || !listEl || !newsCard) return;
 
-      const items = getCombinedSpecialDays();
+      const items = getCombinedSpecialDays().filter((item) => !specialDaysDoneMap[item.key]);
       listEl.innerHTML = "";
 
       if (!items.length) {
@@ -3985,9 +3995,8 @@ ${digestInput}`;
 
       specialCard.style.display = "flex";
       items.forEach((item) => {
-        const isDone = Boolean(specialDaysDoneMap[item.key]);
         const row = document.createElement("div");
-        row.className = `special-day-row ${isDone ? "done" : ""}`;
+        row.className = "special-day-row";
         row.innerHTML = `
           <div class="special-day-info">
             <span style="font-size: 16px; flex-shrink: 0;">${item.icon}</span>
@@ -3999,7 +4008,7 @@ ${digestInput}`;
           <button type="button" class="special-tick-btn" title="Mark as done">✓</button>
         `;
         row.querySelector(".special-tick-btn").addEventListener("click", () => {
-          specialDaysDoneMap[item.key] = !specialDaysDoneMap[item.key];
+          specialDaysDoneMap[item.key] = true;
           localStorage.setItem("desk_special_days_done", JSON.stringify(specialDaysDoneMap));
           renderSpecialDaysWidget();
         });
@@ -4265,7 +4274,7 @@ ${digestInput}`;
       const todayKey = toDateKey(now);
 
       const upcomingToday = calendarEvents
-        .filter((ev) => ev.dateKey === todayKey && (ev.isAllDay || ev.endMs > nowMs))
+        .filter((ev) => ev.dateKey === todayKey && !ev.isAllDay && ev.endMs > nowMs)
         .slice(0, 2);
 
       const upcomingCard = document.getElementById("home-upcoming-card");

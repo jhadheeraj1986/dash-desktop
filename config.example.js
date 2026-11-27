@@ -2,8 +2,8 @@
 window.DASHBOARD_CONFIG = {
     // Location & Weather
     cityLabel: "Bengaluru",
-    latitude: 12.9716,
-    longitude: 77.5946,
+    latitude: 12.9790,
+    longitude: 77.5746,
     weatherRefreshMinutes: 15,
 
     // Clock, Pomodoro & Photos
